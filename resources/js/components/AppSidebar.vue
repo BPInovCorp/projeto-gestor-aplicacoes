@@ -4,7 +4,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { Building2, Calendar, Contact, Globe, LayoutGrid, ListChecks, Package, Percent, Truck, Users, UserRoundCog } from 'lucide-vue-next';
+import { Building2, Calendar, Contact, FileText, Globe, LayoutGrid, ListChecks, Package, Percent, Truck, Users, UserRoundCog } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
@@ -27,6 +27,11 @@ const mainNavItems: NavItem[] = [
         title: 'Contactos',
         href: '/contactos',
         icon: Contact,
+    },
+    {
+        title: 'Propostas',
+        href: '/propostas',
+        icon: FileText,
     },
 ];
 

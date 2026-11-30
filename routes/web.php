@@ -6,6 +6,7 @@ use App\Http\Controllers\CalendarEventActionController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CalendarEventTypeController;
 use App\Http\Controllers\ContactRoleController;
+use App\Http\Controllers\ProposalController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\VatRateController;
 use App\Http\Controllers\ViesController;
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('contactos', ContactController::class)->parameters(['contactos' => 'contact'])->names('contacts');
     Route::get('artigos/{article}/foto', [ArticleController::class, 'photo'])->name('articles.photo');
     Route::resource('artigos', ArticleController::class)->parameters(['artigos' => 'article'])->names('articles');
+    Route::resource('propostas', ProposalController::class)->parameters(['propostas' => 'proposal'])->names('proposals');
 
     Route::middleware(['can:configuracoes.gerir'])->prefix('configuracoes')->name('settings.')->group(function () {
         Route::resource('paises', CountryController::class)->names('countries')->except(['create', 'show', 'edit']);
