@@ -29,6 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('contactos', ContactController::class)->parameters(['contactos' => 'contact'])->names('contacts');
     Route::get('artigos/{article}/foto', [ArticleController::class, 'photo'])->name('articles.photo');
     Route::resource('artigos', ArticleController::class)->parameters(['artigos' => 'article'])->names('articles');
+    Route::get('propostas/{proposal}/pdf', [ProposalController::class, 'pdf'])->name('proposals.pdf');
     Route::resource('propostas', ProposalController::class)->parameters(['propostas' => 'proposal'])->names('proposals');
 
     Route::middleware(['can:configuracoes.gerir'])->prefix('configuracoes')->name('settings.')->group(function () {

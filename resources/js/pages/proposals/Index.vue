@@ -6,7 +6,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
-import { FileText, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Download, FileText, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
 interface Client {
@@ -115,7 +115,12 @@ const formatDate = (dateString: string | null) => {
                                             {{ proposal.status === 'fechado' ? 'Fechado' : 'Rascunho' }}
                                         </span>
                                     </td>
-                                    <td class="p-4 text-right">
+                                    <td class="p-4 text-right flex justify-end gap-1">
+                                        <a :href="route('proposals.pdf', { proposal: proposal.id })" target="_blank">
+                                            <Button variant="ghost" size="icon" title="Descarregar PDF">
+                                                <Download class="h-4 w-4" />
+                                            </Button>
+                                        </a>
                                         <Link :href="route('proposals.edit', { proposal: proposal.id })">
                                             <Button variant="ghost" size="icon" title="Editar">
                                                 <Pencil class="h-4 w-4" />

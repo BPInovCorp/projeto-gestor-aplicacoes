@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
+import { Download, LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface ClientOption {
@@ -365,6 +365,11 @@ const submit = () => {
                 </Card>
 
                 <div class="flex justify-end gap-2">
+                    <a v-if="isEditing && props.proposal" :href="route('proposals.pdf', { proposal: props.proposal.id })" target="_blank">
+                        <Button variant="secondary" type="button" class="gap-2">
+                            <Download class="h-4 w-4" /> Descarregar PDF
+                        </Button>
+                    </a>
                     <Link :href="route('proposals.index')">
                         <Button variant="outline" type="button">Cancelar</Button>
                     </Link>

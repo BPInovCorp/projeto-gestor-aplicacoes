@@ -8,7 +8,9 @@ use App\Models\Entity;
 use App\Models\Proposal;
 use App\Models\ProposalItem;
 use App\Models\VatRate;
+use App\Services\ProposalPdfService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -120,6 +122,13 @@ class ProposalController extends Controller
         $proposal->delete();
 
         return back();
+    }
+
+    public function pdf(Proposal $proposal, ProposalPdfService $pdfService): HttpResponse
+    {
+        Gate::authorize('propostas.ler');
+
+        return $pdfService->download($proposal);
     }
 
     private function processarLinhas(Proposal $proposal, array $linhas): void
