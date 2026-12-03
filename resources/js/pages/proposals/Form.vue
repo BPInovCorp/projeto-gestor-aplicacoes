@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Download, LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { CheckCircle2, Download, LoaderCircle, Plus, ShoppingCart, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface ClientOption {
@@ -49,7 +49,9 @@ interface ProposalData {
     number: number;
     client_id: number;
     valid_until: string | null;
+    status: string;
     notes: string | null;
+    order?: { id: number; number: number } | null;
     items: {
         id: number;
         article_id: number;
@@ -184,7 +186,25 @@ const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(val);
 };
 
+const isClosed = computed(() => props.proposal?.status === 'fechado');
+
+const closeProposal = () => {
+    if (!props.proposal) return;
+    if (confirm(`Tem a certeza que deseja fechar a proposta n.º ${props.proposal.number}? Esta ação fixa a data comercial e impede edições futuras.`)) {
+        router.post(route('proposals.close', { proposal: props.proposal.id }));
+    }
+};
+
+const convertProposal = () => {
+    if (!props.proposal) return;
+    if (confirm(`Pretende converter a proposta n.º ${props.proposal.number} numa nova Encomenda de Cliente?`)) {
+        router.post(route('proposals.convert', { proposal: props.proposal.id }));
+    }
+};
+
 const submit = () => {
+    if (isClosed.value) return;
+
     form.transform((data) => ({
         ...data,
         items: items.value,
@@ -205,8 +225,25 @@ const submit = () => {
         <div class="flex h-full flex-1 flex-col gap-6 p-4 md:p-6">
             <form @submit.prevent="submit" class="flex flex-col gap-6">
                 <Card>
-                    <CardHeader>
-                        <CardTitle class="text-xl">{{ isEditing ? 'Editar Proposta' : 'Nova Proposta' }}</CardTitle>
+                    <CardHeader class="flex flex-row items-center justify-between pb-4">
+                        <CardTitle class="text-xl">
+                            {{ isEditing ? `Proposta #${props.proposal?.number}` : 'Nova Proposta' }}
+                        </CardTitle>
+                        <div v-if="isEditing && props.proposal" class="flex items-center gap-2">
+                            <span v-if="props.proposal.order" class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/10 dark:bg-blue-950 dark:text-blue-300">
+                                Convertida (Enc. #{{ props.proposal.order.number }})
+                            </span>
+                            <span
+                                :class="[
+                                    'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                                    isClosed
+                                        ? 'bg-primary text-primary-foreground'
+                                        : 'bg-secondary text-secondary-foreground'
+                                ]"
+                            >
+                                {{ isClosed ? 'Fechado' : 'Rascunho' }}
+                            </span>
+                        </div>
                     </CardHeader>
                     <CardContent class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="grid gap-2">
@@ -246,7 +283,7 @@ const submit = () => {
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between border-b pb-4">
                         <CardTitle class="text-lg">Linhas da Proposta</CardTitle>
-                        <Button type="button" variant="outline" size="sm" @click="addItem" class="gap-1">
+                        <Button v-if="!isClosed" type="button" variant="outline" size="sm" @click="addItem" class="gap-1">
                             <Plus class="h-4 w-4" /> Adicionar Linha
                         </Button>
                     </CardHeader>
@@ -364,19 +401,43 @@ const submit = () => {
                     </CardContent>
                 </Card>
 
-                <div class="flex justify-end gap-2">
-                    <a v-if="isEditing && props.proposal" :href="route('proposals.pdf', { proposal: props.proposal.id })" target="_blank">
-                        <Button variant="secondary" type="button" class="gap-2">
-                            <Download class="h-4 w-4" /> Descarregar PDF
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+                    <div class="flex items-center gap-2">
+                        <template v-if="isEditing && props.proposal">
+                            <Button
+                                v-if="!isClosed"
+                                type="button"
+                                variant="outline"
+                                class="gap-2 text-green-600 border-green-600/30 hover:bg-green-50 dark:hover:bg-green-950"
+                                @click="closeProposal"
+                            >
+                                <CheckCircle2 class="h-4 w-4" /> Fechar Proposta
+                            </Button>
+                            <Button
+                                v-else-if="!props.proposal.order"
+                                type="button"
+                                class="gap-2 bg-primary text-primary-foreground"
+                                @click="convertProposal"
+                            >
+                                <ShoppingCart class="h-4 w-4" /> Converter em Encomenda
+                            </Button>
+                        </template>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <a v-if="isEditing && props.proposal" :href="route('proposals.pdf', { proposal: props.proposal.id })" target="_blank">
+                            <Button variant="secondary" type="button" class="gap-2">
+                                <Download class="h-4 w-4" /> Descarregar PDF
+                            </Button>
+                        </a>
+                        <Link :href="route('proposals.index')">
+                            <Button variant="outline" type="button">Voltar</Button>
+                        </Link>
+                        <Button v-if="!isClosed" type="submit" :disabled="form.processing">
+                            <LoaderCircle v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
+                            Guardar Proposta
                         </Button>
-                    </a>
-                    <Link :href="route('proposals.index')">
-                        <Button variant="outline" type="button">Cancelar</Button>
-                    </Link>
-                    <Button type="submit" :disabled="form.processing">
-                        <LoaderCircle v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
-                        Guardar Proposta
-                    </Button>
+                    </div>
                 </div>
             </form>
         </div>

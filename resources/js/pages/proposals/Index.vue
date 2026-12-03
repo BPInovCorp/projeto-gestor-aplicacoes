@@ -6,12 +6,17 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
-import { Download, FileText, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { CheckCircle2, Download, FileText, Pencil, Plus, ShoppingCart, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
 interface Client {
     id: number;
     name: string;
+}
+
+interface OrderInfo {
+    id: number;
+    number: number;
 }
 
 interface Proposal {
@@ -23,6 +28,7 @@ interface Proposal {
     status: 'rascunho' | 'fechado' | string;
     total_amount: string | number;
     created_at: string;
+    order?: OrderInfo | null;
 }
 
 const props = defineProps<{
@@ -51,6 +57,18 @@ watch(
 const deleteProposal = (proposal: Proposal) => {
     if (confirm(`Tem a certeza que deseja apagar a proposta n.º ${proposal.number}?`)) {
         router.delete(route('proposals.destroy', { proposal: proposal.id }), { preserveScroll: true });
+    }
+};
+
+const closeProposal = (proposal: Proposal) => {
+    if (confirm(`Tem a certeza que deseja fechar a proposta n.º ${proposal.number}? Esta ação fixa a data comercial e impede edições futuras.`)) {
+        router.post(route('proposals.close', { proposal: proposal.id }), {}, { preserveScroll: true });
+    }
+};
+
+const convertProposal = (proposal: Proposal) => {
+    if (confirm(`Pretende converter a proposta n.º ${proposal.number} numa nova Encomenda de Cliente?`)) {
+        router.post(route('proposals.convert', { proposal: proposal.id }));
     }
 };
 
@@ -115,20 +133,37 @@ const formatDate = (dateString: string | null) => {
                                             {{ proposal.status === 'fechado' ? 'Fechado' : 'Rascunho' }}
                                         </span>
                                     </td>
-                                    <td class="p-4 text-right flex justify-end gap-1">
+                                    <td class="p-4 text-right flex items-center justify-end gap-1">
+                                        <span v-if="proposal.order" class="mr-2 inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10 dark:bg-blue-950 dark:text-blue-300">
+                                            Enc. #{{ proposal.order.number }}
+                                        </span>
+
                                         <a :href="route('proposals.pdf', { proposal: proposal.id })" target="_blank">
                                             <Button variant="ghost" size="icon" title="Descarregar PDF">
                                                 <Download class="h-4 w-4" />
                                             </Button>
                                         </a>
-                                        <Link :href="route('proposals.edit', { proposal: proposal.id })">
-                                            <Button variant="ghost" size="icon" title="Editar">
-                                                <Pencil class="h-4 w-4" />
+
+                                        <template v-if="proposal.status === 'rascunho'">
+                                            <Button @click="closeProposal(proposal)" variant="ghost" size="icon" class="text-green-600 hover:bg-green-50 dark:hover:bg-green-950" title="Fechar Proposta">
+                                                <CheckCircle2 class="h-4 w-4" />
                                             </Button>
-                                        </Link>
-                                        <Button @click="deleteProposal(proposal)" variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" title="Apagar">
-                                            <Trash2 class="h-4 w-4" />
-                                        </Button>
+                                            <Link :href="route('proposals.edit', { proposal: proposal.id })">
+                                                <Button variant="ghost" size="icon" title="Editar">
+                                                    <Pencil class="h-4 w-4" />
+                                                </Button>
+                                            </Link>
+                                            <Button @click="deleteProposal(proposal)" variant="ghost" size="icon" class="text-destructive hover:bg-destructive/10" title="Apagar">
+                                                <Trash2 class="h-4 w-4" />
+                                            </Button>
+                                        </template>
+
+                                        <template v-else-if="proposal.status === 'fechado' && !proposal.order">
+                                            <Button @click="convertProposal(proposal)" variant="outline" size="sm" class="gap-1 ml-1 text-primary hover:bg-primary/10" title="Converter em Encomenda">
+                                                <ShoppingCart class="h-3.5 w-3.5" />
+                                                <span>Converter</span>
+                                            </Button>
+                                        </template>
                                     </td>
                                 </tr>
                                 <tr v-if="proposals.data.length === 0">

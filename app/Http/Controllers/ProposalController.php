@@ -8,7 +8,9 @@ use App\Models\Entity;
 use App\Models\Proposal;
 use App\Models\ProposalItem;
 use App\Models\VatRate;
+use App\Services\ProposalConversionService;
 use App\Services\ProposalPdfService;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\Request;
@@ -26,7 +28,7 @@ class ProposalController extends Controller
         $search = $request->input('search');
 
         $proposals = Proposal::query()
-            ->with('client:id,name')
+            ->with(['client:id,name', 'order:id,proposal_id,number'])
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('number', 'like', "%{$search}%")
@@ -82,6 +84,7 @@ class ProposalController extends Controller
 
         $proposal->load([
             'client:id,name',
+            'order:id,proposal_id,number',
             'items.article:id,reference,name',
             'items.supplier:id,name',
             'items.vatRate:id,name,value',
@@ -99,6 +102,10 @@ class ProposalController extends Controller
     public function update(ProposalRequest $request, Proposal $proposal): RedirectResponse
     {
         Gate::authorize('propostas.atualizar');
+
+        if ($proposal->status === 'fechado') {
+            abort(422, 'Não é possível alterar uma proposta no estado fechado.');
+        }
 
         DB::transaction(function () use ($request, $proposal) {
             $proposal->update([
@@ -119,6 +126,10 @@ class ProposalController extends Controller
     {
         Gate::authorize('propostas.eliminar');
 
+        if ($proposal->status === 'fechado') {
+            abort(422, 'Não é possível eliminar uma proposta no estado fechado.');
+        }
+
         $proposal->delete();
 
         return back();
@@ -129,6 +140,32 @@ class ProposalController extends Controller
         Gate::authorize('propostas.ler');
 
         return $pdfService->download($proposal);
+    }
+
+    public function close(Proposal $proposal, ProposalConversionService $conversionService): RedirectResponse
+    {
+        Gate::authorize('propostas.atualizar');
+
+        try {
+            $conversionService->fechar($proposal);
+        } catch (DomainException $e) {
+            abort(422, $e->getMessage());
+        }
+
+        return back();
+    }
+
+    public function convert(Proposal $proposal, ProposalConversionService $conversionService): RedirectResponse
+    {
+        Gate::authorize('propostas.converter');
+
+        try {
+            $conversionService->converterParaEncomenda($proposal);
+        } catch (DomainException $e) {
+            abort(422, $e->getMessage());
+        }
+
+        return redirect()->route('proposals.index');
     }
 
     private function processarLinhas(Proposal $proposal, array $linhas): void
