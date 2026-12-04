@@ -6,6 +6,7 @@ use App\Http\Controllers\CalendarEventActionController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CalendarEventTypeController;
 use App\Http\Controllers\ContactRoleController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProposalController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\VatRateController;
@@ -33,6 +34,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('propostas/{proposal}/fechar', [ProposalController::class, 'close'])->name('proposals.close');
     Route::post('propostas/{proposal}/converter', [ProposalController::class, 'convert'])->name('proposals.convert');
     Route::resource('propostas', ProposalController::class)->parameters(['propostas' => 'proposal'])->names('proposals');
+    Route::resource('encomendas-clientes', OrderController::class)->parameters(['encomendas-clientes' => 'order'])->names('orders');
 
     Route::middleware(['can:configuracoes.gerir'])->prefix('configuracoes')->name('settings.')->group(function () {
         Route::resource('paises', CountryController::class)->names('countries')->except(['create', 'show', 'edit']);
