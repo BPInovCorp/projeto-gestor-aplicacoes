@@ -34,6 +34,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('propostas/{proposal}/fechar', [ProposalController::class, 'close'])->name('proposals.close');
     Route::post('propostas/{proposal}/converter', [ProposalController::class, 'convert'])->name('proposals.convert');
     Route::resource('propostas', ProposalController::class)->parameters(['propostas' => 'proposal'])->names('proposals');
+    Route::get('encomendas-clientes/{order}/pdf', [OrderController::class, 'pdf'])->name('orders.pdf');
+    Route::post('encomendas-clientes/{order}/fechar', [OrderController::class, 'close'])->name('orders.close');
     Route::resource('encomendas-clientes', OrderController::class)->parameters(['encomendas-clientes' => 'order'])->names('orders');
 
     Route::middleware(['can:configuracoes.gerir'])->prefix('configuracoes')->name('settings.')->group(function () {

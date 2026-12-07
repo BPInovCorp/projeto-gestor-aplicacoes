@@ -6,7 +6,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
-import { Pencil, Plus, ShoppingBag, Trash2 } from 'lucide-vue-next';
+import { CheckCircle2, Download, Pencil, Plus, ShoppingBag, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
 interface Client {
@@ -57,6 +57,12 @@ watch(
 const deleteOrder = (order: Order) => {
     if (confirm(`Tem a certeza que deseja apagar a encomenda n.º ${order.number}?`)) {
         router.delete(route('orders.destroy', { order: order.id }), { preserveScroll: true });
+    }
+};
+
+const closeOrder = (order: Order) => {
+    if (confirm(`Tem a certeza que deseja fechar a encomenda n.º ${order.number}? Esta ação fixa a data comercial e impede edições futuras.`)) {
+        router.post(route('orders.close', { order: order.id }), {}, { preserveScroll: true });
     }
 };
 
@@ -128,8 +134,17 @@ const formatDate = (dateString: string | null) => {
                                             {{ order.status === 'fechado' ? 'Fechado' : 'Rascunho' }}
                                         </span>
                                     </td>
-                                    <td class="p-4 text-right">
+                                    <td class="p-4 text-right flex items-center justify-end gap-1">
+                                        <a :href="route('orders.pdf', { order: order.id })" target="_blank">
+                                            <Button variant="ghost" size="icon" title="Descarregar PDF">
+                                                <Download class="h-4 w-4" />
+                                            </Button>
+                                        </a>
+
                                         <template v-if="order.status === 'rascunho'">
+                                            <Button @click="closeOrder(order)" variant="ghost" size="icon" class="text-green-600 hover:bg-green-50 dark:hover:bg-green-950" title="Fechar Encomenda">
+                                                <CheckCircle2 class="h-4 w-4" />
+                                            </Button>
                                             <Link :href="route('orders.edit', { order: order.id })">
                                                 <Button variant="ghost" size="icon" title="Editar">
                                                     <Pencil class="h-4 w-4" />

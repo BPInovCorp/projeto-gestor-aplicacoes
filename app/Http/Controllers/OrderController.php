@@ -8,8 +8,10 @@ use App\Models\Entity;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\VatRate;
+use App\Services\OrderPdfService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -129,6 +131,30 @@ class OrderController extends Controller
         $order->delete();
 
         return back();
+    }
+
+    public function close(Order $order): RedirectResponse
+    {
+        Gate::authorize('encomendas.atualizar');
+
+        if ($order->status !== 'rascunho') {
+            abort(422, 'Apenas encomendas em estado rascunho podem ser fechadas.');
+        }
+
+        $order->update([
+            'status' => 'fechado',
+            'order_date' => now()->toDateString(),
+            'valid_until' => now()->addDays(30)->toDateString(),
+        ]);
+
+        return back();
+    }
+
+    public function pdf(Order $order, OrderPdfService $pdfService): HttpResponse
+    {
+        Gate::authorize('encomendas.ler');
+
+        return $pdfService->download($order);
     }
 
     private function processarLinhas(Order $order, array $linhas): void

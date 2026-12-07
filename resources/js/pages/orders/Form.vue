@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { CheckCircle2, Download, LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface ClientOption {
@@ -185,6 +185,13 @@ const totalAmount = computed((): number => {
 
 const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(val);
+};
+
+const closeOrder = () => {
+    if (!props.order) return;
+    if (confirm(`Tem a certeza que deseja fechar a encomenda n.º ${props.order.number}? Esta ação fixa a data comercial e impede edições futuras.`)) {
+        router.post(route('orders.close', { order: props.order.id }));
+    }
 };
 
 const submit = () => {
@@ -392,14 +399,33 @@ const submit = () => {
                     </CardContent>
                 </Card>
 
-                <div class="flex justify-end gap-2">
-                    <Link :href="route('orders.index')">
-                        <Button variant="outline" type="button">Voltar</Button>
-                    </Link>
-                    <Button v-if="!isClosed" type="submit" :disabled="form.processing">
-                        <LoaderCircle v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
-                        Guardar Encomenda
-                    </Button>
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+                    <div class="flex items-center gap-2">
+                        <Button
+                            v-if="isEditing && props.order && !isClosed"
+                            type="button"
+                            variant="outline"
+                            class="gap-2 text-green-600 border-green-600/30 hover:bg-green-50 dark:hover:bg-green-950"
+                            @click="closeOrder"
+                        >
+                            <CheckCircle2 class="h-4 w-4" /> Fechar Encomenda
+                        </Button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <a v-if="isEditing && props.order" :href="route('orders.pdf', { order: props.order.id })" target="_blank">
+                            <Button variant="secondary" type="button" class="gap-2">
+                                <Download class="h-4 w-4" /> Descarregar PDF
+                            </Button>
+                        </a>
+                        <Link :href="route('orders.index')">
+                            <Button variant="outline" type="button">Voltar</Button>
+                        </Link>
+                        <Button v-if="!isClosed" type="submit" :disabled="form.processing">
+                            <LoaderCircle v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
+                            Guardar Encomenda
+                        </Button>
+                    </div>
                 </div>
             </form>
         </div>
