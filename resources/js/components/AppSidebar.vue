@@ -38,6 +38,11 @@ const mainNavItems: NavItem[] = [
         href: '/encomendas-clientes',
         icon: ShoppingBag,
     },
+    {
+        title: 'Encomendas - Fornecedores',
+        href: '/encomendas-fornecedores',
+        icon: Truck,
+    },
 ];
 
 const accessNavItems: NavItem[] = [

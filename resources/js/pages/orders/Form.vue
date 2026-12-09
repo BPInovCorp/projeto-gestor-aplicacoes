@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { CheckCircle2, Download, LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
+import { CheckCircle2, Download, LoaderCircle, Plus, Trash2, Truck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface ClientOption {
@@ -49,6 +49,7 @@ interface OrderData {
     number: number;
     client_id: number;
     proposal?: { id: number; number: number } | null;
+    supplier_orders?: { id: number; number: number; supplier_id: number }[];
     valid_until: string | null;
     status: string;
     notes: string | null;
@@ -194,6 +195,13 @@ const closeOrder = () => {
     }
 };
 
+const convertToSuppliers = () => {
+    if (!props.order) return;
+    if (confirm(`Pretende agrupar os artigos e gerar as encomendas a fornecedores a partir da encomenda n.º ${props.order.number}?`)) {
+        router.post(route('orders.convert-suppliers', { order: props.order.id }));
+    }
+};
+
 const submit = () => {
     if (isClosed.value) return;
 
@@ -222,6 +230,9 @@ const submit = () => {
                             {{ isEditing ? `Encomenda #${props.order?.number}` : 'Nova Encomenda' }}
                         </CardTitle>
                         <div v-if="isEditing && props.order" class="flex items-center gap-2">
+                            <span v-if="props.order.supplier_orders && props.order.supplier_orders.length > 0" class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700 ring-1 ring-inset ring-green-700/10 dark:bg-green-950 dark:text-green-300">
+                                Encomendas Fornecedor ({{ props.order.supplier_orders.length }})
+                            </span>
                             <span v-if="props.order.proposal" class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/10 dark:bg-blue-950 dark:text-blue-300">
                                 Origem: Proposta #{{ props.order.proposal.number }}
                             </span>
@@ -409,6 +420,14 @@ const submit = () => {
                             @click="closeOrder"
                         >
                             <CheckCircle2 class="h-4 w-4" /> Fechar Encomenda
+                        </Button>
+                        <Button
+                            v-else-if="isEditing && props.order && isClosed && (!props.order.supplier_orders || props.order.supplier_orders.length === 0)"
+                            type="button"
+                            class="gap-2 bg-primary text-primary-foreground"
+                            @click="convertToSuppliers"
+                        >
+                            <Truck class="h-4 w-4" /> Converter para Fornecedores
                         </Button>
                     </div>
 

@@ -6,7 +6,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
-import { CheckCircle2, Download, Pencil, Plus, ShoppingBag, Trash2 } from 'lucide-vue-next';
+import { CheckCircle2, Download, Pencil, Plus, ShoppingBag, Trash2, Truck } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
 interface Client {
@@ -29,6 +29,7 @@ interface Order {
     status: 'rascunho' | 'fechado' | string;
     total_amount: string | number;
     created_at: string;
+    supplier_orders_count?: number;
 }
 
 const props = defineProps<{
@@ -63,6 +64,12 @@ const deleteOrder = (order: Order) => {
 const closeOrder = (order: Order) => {
     if (confirm(`Tem a certeza que deseja fechar a encomenda n.º ${order.number}? Esta ação fixa a data comercial e impede edições futuras.`)) {
         router.post(route('orders.close', { order: order.id }), {}, { preserveScroll: true });
+    }
+};
+
+const convertToSuppliers = (order: Order) => {
+    if (confirm(`Pretende agrupar os artigos e gerar as encomendas a fornecedores a partir da encomenda n.º ${order.number}?`)) {
+        router.post(route('orders.convert-suppliers', { order: order.id }));
     }
 };
 
@@ -155,6 +162,23 @@ const formatDate = (dateString: string | null) => {
                                             </Button>
                                         </template>
                                         <template v-else>
+                                            <span
+                                                v-if="order.supplier_orders_count && order.supplier_orders_count > 0"
+                                                class="mr-1 inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-700/10 dark:bg-green-950 dark:text-green-300"
+                                            >
+                                                Forn. ({{ order.supplier_orders_count }})
+                                            </span>
+                                            <Button
+                                                v-else
+                                                @click="convertToSuppliers(order)"
+                                                variant="outline"
+                                                size="sm"
+                                                class="gap-1 mr-1 text-primary hover:bg-primary/10"
+                                                title="Converter para Encomendas de Fornecedores"
+                                            >
+                                                <Truck class="h-3.5 w-3.5" />
+                                                <span>Fornecedores</span>
+                                            </Button>
                                             <Link :href="route('orders.edit', { order: order.id })">
                                                 <Button variant="ghost" size="icon" title="Ver Detalhes">
                                                     <Pencil class="h-4 w-4" />

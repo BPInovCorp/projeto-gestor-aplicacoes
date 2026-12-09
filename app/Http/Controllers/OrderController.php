@@ -9,6 +9,8 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\VatRate;
 use App\Services\OrderPdfService;
+use App\Services\SupplierOrderConversionService;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -27,6 +29,7 @@ class OrderController extends Controller
 
         $orders = Order::query()
             ->with(['client:id,name', 'proposal:id,number'])
+            ->withCount('supplierOrders')
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('number', 'like', "%{$search}%")
@@ -83,6 +86,7 @@ class OrderController extends Controller
         $order->load([
             'client:id,name',
             'proposal:id,number',
+            'supplierOrders:id,client_order_id,number,supplier_id',
             'items.article:id,reference,name',
             'items.supplier:id,name',
             'items.vatRate:id,name,value',
@@ -155,6 +159,19 @@ class OrderController extends Controller
         Gate::authorize('encomendas.ler');
 
         return $pdfService->download($order);
+    }
+
+    public function convertToSupplierOrders(Order $order, SupplierOrderConversionService $service): RedirectResponse
+    {
+        Gate::authorize('encomendas.criar');
+
+        try {
+            $service->converter($order);
+        } catch (DomainException $e) {
+            abort(422, $e->getMessage());
+        }
+
+        return redirect()->route('supplier-orders.index');
     }
 
     private function processarLinhas(Order $order, array $linhas): void

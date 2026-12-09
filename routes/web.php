@@ -8,6 +8,7 @@ use App\Http\Controllers\CalendarEventTypeController;
 use App\Http\Controllers\ContactRoleController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProposalController;
+use App\Http\Controllers\SupplierOrderController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\VatRateController;
 use App\Http\Controllers\ViesController;
@@ -36,7 +37,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('propostas', ProposalController::class)->parameters(['propostas' => 'proposal'])->names('proposals');
     Route::get('encomendas-clientes/{order}/pdf', [OrderController::class, 'pdf'])->name('orders.pdf');
     Route::post('encomendas-clientes/{order}/fechar', [OrderController::class, 'close'])->name('orders.close');
+    Route::post('encomendas-clientes/{order}/converter-fornecedores', [OrderController::class, 'convertToSupplierOrders'])->name('orders.convert-suppliers');
     Route::resource('encomendas-clientes', OrderController::class)->parameters(['encomendas-clientes' => 'order'])->names('orders');
+    Route::resource('encomendas-fornecedores', SupplierOrderController::class)->parameters(['encomendas-fornecedores' => 'supplier_order'])->names('supplier-orders')->only(['index', 'show', 'destroy']);
 
     Route::middleware(['can:configuracoes.gerir'])->prefix('configuracoes')->name('settings.')->group(function () {
         Route::resource('paises', CountryController::class)->names('countries')->except(['create', 'show', 'edit']);
