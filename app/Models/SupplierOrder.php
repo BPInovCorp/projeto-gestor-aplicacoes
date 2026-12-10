@@ -58,6 +58,11 @@ class SupplierOrder extends Model
         return $this->hasMany(SupplierOrderItem::class);
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(SupplierInvoice::class, 'supplier_order_id');
+    }
+
     public function recalculateTotals(): void
     {
         $items = $this->items()->get();

@@ -4,7 +4,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { Building2, Calendar, Contact, FileText, Globe, LayoutGrid, ListChecks, Package, Percent, ShoppingBag, Truck, Users, UserRoundCog } from 'lucide-vue-next';
+import { Building2, Calendar, Contact, FileText, Globe, LayoutGrid, ListChecks, Package, Percent, Receipt, ShoppingBag, Truck, Users, UserRoundCog } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
@@ -42,6 +42,14 @@ const mainNavItems: NavItem[] = [
         title: 'Encomendas - Fornecedores',
         href: '/encomendas-fornecedores',
         icon: Truck,
+    },
+];
+
+const financeNavItems: NavItem[] = [
+    {
+        title: 'Faturas Fornecedores',
+        href: '/faturas-fornecedores',
+        icon: Receipt,
     },
 ];
 
@@ -103,6 +111,7 @@ const settingsNavItems: NavItem[] = [
 
         <SidebarContent>
             <NavMain :items="mainNavItems" label="Principal" />
+            <NavMain :items="financeNavItems" label="Financeiro" />
             <NavMain :items="accessNavItems" label="Gestão de Acessos" />
             <NavMain :items="settingsNavItems" label="Configurações" />
         </SidebarContent>

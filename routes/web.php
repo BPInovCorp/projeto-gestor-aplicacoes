@@ -8,6 +8,7 @@ use App\Http\Controllers\CalendarEventTypeController;
 use App\Http\Controllers\ContactRoleController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProposalController;
+use App\Http\Controllers\SupplierInvoiceController;
 use App\Http\Controllers\SupplierOrderController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\VatRateController;
@@ -40,6 +41,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('encomendas-clientes/{order}/converter-fornecedores', [OrderController::class, 'convertToSupplierOrders'])->name('orders.convert-suppliers');
     Route::resource('encomendas-clientes', OrderController::class)->parameters(['encomendas-clientes' => 'order'])->names('orders');
     Route::resource('encomendas-fornecedores', SupplierOrderController::class)->parameters(['encomendas-fornecedores' => 'supplier_order'])->names('supplier-orders')->only(['index', 'show', 'destroy']);
+    Route::get('faturas-fornecedores/{supplier_invoice}/documento', [SupplierInvoiceController::class, 'document'])->name('supplier-invoices.document');
+    Route::get('faturas-fornecedores/{supplier_invoice}/comprovativo', [SupplierInvoiceController::class, 'paymentProof'])->name('supplier-invoices.payment-proof');
+    Route::resource('faturas-fornecedores', SupplierInvoiceController::class)->parameters(['faturas-fornecedores' => 'supplier_invoice'])->names('supplier-invoices');
 
     Route::middleware(['can:configuracoes.gerir'])->prefix('configuracoes')->name('settings.')->group(function () {
         Route::resource('paises', CountryController::class)->names('countries')->except(['create', 'show', 'edit']);
