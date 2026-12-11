@@ -1,17 +1,29 @@
 <script setup lang="ts">
+import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
-import { FileText, Pencil, Plus, Receipt, Trash2 } from 'lucide-vue-next';
+import { CheckCircle2, FileText, LoaderCircle, Pencil, Plus, Receipt, Trash2, Upload } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
 interface Supplier {
     id: number;
     name: string;
+    email?: string | null;
 }
 
 interface SupplierOrderRef {
@@ -40,6 +52,7 @@ const props = defineProps<{
         links: { url: string | null; label: string; active: boolean }[];
     };
     filters: { search?: string };
+    canPay?: boolean;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -54,6 +67,48 @@ watch(
         router.get('/faturas-fornecedores', { search: value }, { preserveState: true, replace: true });
     }, 300)
 );
+
+const selectedInvoice = ref<SupplierInvoice | null>(null);
+const isPayModalOpen = ref(false);
+
+const payForm = useForm<{
+    send_email: boolean;
+    payment_proof: File | null;
+}>({
+    send_email: false,
+    payment_proof: null,
+});
+
+const getPayError = (key: string): string | undefined => {
+    return (payForm.errors as Record<string, string | undefined>)[key];
+};
+
+const openPayModal = (invoice: SupplierInvoice) => {
+    selectedInvoice.value = invoice;
+    payForm.reset();
+    payForm.clearErrors();
+    payForm.send_email = !!invoice.supplier?.email;
+    isPayModalOpen.value = true;
+};
+
+const onPayProofChange = (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+        payForm.payment_proof = input.files[0];
+    }
+};
+
+const submitPayment = () => {
+    if (!selectedInvoice.value) return;
+
+    payForm.post(route('supplier-invoices.pay', { supplier_invoice: selectedInvoice.value.id }), {
+        forceFormData: true,
+        onSuccess: () => {
+            isPayModalOpen.value = false;
+            selectedInvoice.value = null;
+        },
+    });
+};
 
 const deleteInvoice = (invoice: SupplierInvoice) => {
     if (confirm(`Tem a certeza que deseja apagar a fatura n.º ${invoice.number}?`)) {
@@ -135,6 +190,16 @@ const formatDate = (dateString: string | null) => {
                                         </span>
                                     </td>
                                     <td class="p-4 text-right flex items-center justify-end gap-1">
+                                        <Button
+                                            v-if="invoice.status === 'pendente' && canPay"
+                                            @click="openPayModal(invoice)"
+                                            variant="ghost"
+                                            size="icon"
+                                            class="text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
+                                            title="Marcar como Paga"
+                                        >
+                                            <CheckCircle2 class="h-4 w-4" />
+                                        </Button>
                                         <Link :href="route('supplier-invoices.edit', { supplier_invoice: invoice.id })">
                                             <Button variant="ghost" size="icon" :title="invoice.status === 'paga' ? 'Ver Detalhes' : 'Editar'">
                                                 <Pencil class="h-4 w-4" />
@@ -182,6 +247,81 @@ const formatDate = (dateString: string | null) => {
                     </div>
                 </CardContent>
             </Card>
+
+            <Dialog v-model:open="isPayModalOpen">
+                <DialogContent class="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Pagamento — Fatura {{ selectedInvoice?.number }}</DialogTitle>
+                        <DialogDescription>
+                            Pretende enviar o comprovativo ao Fornecedor?
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <form @submit.prevent="submitPayment" class="flex flex-col gap-4 py-2">
+                        <InputError :message="getPayError('status')" />
+
+                        <div class="grid gap-2 border rounded-lg p-3 bg-muted/20">
+                            <div class="flex items-center justify-between">
+                                <Label>Comprovativo de Pagamento</Label>
+                                <a
+                                    v-if="selectedInvoice?.payment_proof_url"
+                                    :href="selectedInvoice.payment_proof_url"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                                >
+                                    <FileText class="h-3.5 w-3.5" /> Atual
+                                </a>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label
+                                    for="modal_payment_proof"
+                                    class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 cursor-pointer gap-2"
+                                >
+                                    <Upload class="h-4 w-4" />
+                                    <span>Selecionar Ficheiro</span>
+                                </label>
+                                <input
+                                    id="modal_payment_proof"
+                                    type="file"
+                                    accept=".pdf,image/*"
+                                    class="hidden"
+                                    @change="onPayProofChange"
+                                />
+                                <span v-if="payForm.payment_proof" class="text-xs text-muted-foreground truncate">
+                                    {{ payForm.payment_proof.name }}
+                                </span>
+                            </div>
+                            <InputError :message="payForm.errors.payment_proof" />
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-center space-x-2">
+                                <Checkbox id="modal_send_email" v-model:checked="payForm.send_email" />
+                                <Label for="modal_send_email" class="font-normal cursor-pointer">
+                                    Enviar comprovativo por email ao fornecedor
+                                </Label>
+                            </div>
+                            <p v-if="selectedInvoice?.supplier?.email" class="text-xs text-muted-foreground pl-6">
+                                Destinatário: {{ selectedInvoice.supplier.email }}
+                            </p>
+                            <p v-else class="text-xs text-amber-600 dark:text-amber-400 pl-6">
+                                Este fornecedor não possui email configurado.
+                            </p>
+                            <InputError :message="payForm.errors.send_email" />
+                        </div>
+
+                        <DialogFooter class="gap-2 sm:gap-0">
+                            <Button type="button" variant="outline" @click="isPayModalOpen = false">
+                                Cancelar
+                            </Button>
+                            <Button type="submit" :disabled="payForm.processing">
+                                <LoaderCircle v-if="payForm.processing" class="mr-2 h-4 w-4 animate-spin" />
+                                Confirmar Pagamento
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     </AppLayout>
 </template>

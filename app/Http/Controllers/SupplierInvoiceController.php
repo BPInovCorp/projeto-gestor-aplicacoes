@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PaySupplierInvoiceRequest;
 use App\Http\Requests\SupplierInvoiceRequest;
+use App\Mail\SupplierPaymentProofMail;
 use App\Models\Entity;
 use App\Models\SupplierInvoice;
 use App\Models\SupplierOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,7 +27,7 @@ class SupplierInvoiceController extends Controller
         $search = $request->input('search');
 
         $invoices = SupplierInvoice::query()
-            ->with(['supplier:id,name', 'supplierOrder:id,number'])
+            ->with(['supplier:id,name,email', 'supplierOrder:id,number'])
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('number', 'like', "%{$search}%")
@@ -43,6 +47,7 @@ class SupplierInvoiceController extends Controller
         return Inertia::render('supplier-invoices/Index', [
             'invoices' => $invoices,
             'filters' => $request->only('search'),
+            'canPay' => Gate::allows('faturas_fornecedores.pagar'),
         ]);
     }
 
@@ -86,6 +91,7 @@ class SupplierInvoiceController extends Controller
             'invoice' => $supplierInvoice,
             'suppliers' => Entity::suppliers()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'supplierOrders' => SupplierOrder::where('status', 'fechado')->orderByDesc('number')->get(['id', 'number', 'supplier_id', 'total_amount']),
+            'canPay' => Gate::allows('faturas_fornecedores.pagar'),
         ]);
     }
 
@@ -137,6 +143,36 @@ class SupplierInvoiceController extends Controller
         $supplierInvoice->delete();
 
         return back();
+    }
+
+    public function pay(PaySupplierInvoiceRequest $request, SupplierInvoice $supplierInvoice): RedirectResponse
+    {
+        Gate::authorize('faturas_fornecedores.pagar');
+
+        DB::transaction(function () use ($request, $supplierInvoice): void {
+            $dados = [
+                'status' => 'paga',
+            ];
+
+            if ($request->hasFile('payment_proof')) {
+                if ($supplierInvoice->payment_proof_path && Storage::exists($supplierInvoice->payment_proof_path)) {
+                    Storage::delete($supplierInvoice->payment_proof_path);
+                }
+                $dados['payment_proof_path'] = $request->file('payment_proof')->store('supplier-invoices');
+            }
+
+            $supplierInvoice->update($dados);
+        });
+
+        $supplierInvoice->refresh();
+        $supplierInvoice->load('supplier');
+
+        if ($request->boolean('send_email') && !empty($supplierInvoice->supplier?->email)) {
+            Mail::to($supplierInvoice->supplier->email)
+                ->send(new SupplierPaymentProofMail($supplierInvoice));
+        }
+
+        return redirect()->route('supplier-invoices.index');
     }
 
     public function document(SupplierInvoice $supplierInvoice): StreamedResponse

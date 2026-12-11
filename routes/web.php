@@ -43,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('encomendas-fornecedores', SupplierOrderController::class)->parameters(['encomendas-fornecedores' => 'supplier_order'])->names('supplier-orders')->only(['index', 'show', 'destroy']);
     Route::get('faturas-fornecedores/{supplier_invoice}/documento', [SupplierInvoiceController::class, 'document'])->name('supplier-invoices.document');
     Route::get('faturas-fornecedores/{supplier_invoice}/comprovativo', [SupplierInvoiceController::class, 'paymentProof'])->name('supplier-invoices.payment-proof');
+    Route::post('faturas-fornecedores/{supplier_invoice}/pagar', [SupplierInvoiceController::class, 'pay'])->name('supplier-invoices.pay');
     Route::resource('faturas-fornecedores', SupplierInvoiceController::class)->parameters(['faturas-fornecedores' => 'supplier_invoice'])->names('supplier-invoices');
 
     Route::middleware(['can:configuracoes.gerir'])->prefix('configuracoes')->name('settings.')->group(function () {
