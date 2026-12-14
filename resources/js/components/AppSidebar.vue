@@ -34,6 +34,11 @@ const mainNavItems: NavItem[] = [
         icon: FileText,
     },
     {
+        title: 'Calendário',
+        href: '/calendario',
+        icon: Calendar,
+    },
+    {
         title: 'Encomendas - Clientes',
         href: '/encomendas-clientes',
         icon: ShoppingBag,

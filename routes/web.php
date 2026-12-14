@@ -4,6 +4,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CalendarEventActionController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\CalendarEventTypeController;
 use App\Http\Controllers\ContactRoleController;
 use App\Http\Controllers\OrderController;
@@ -45,6 +46,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('faturas-fornecedores/{supplier_invoice}/comprovativo', [SupplierInvoiceController::class, 'paymentProof'])->name('supplier-invoices.payment-proof');
     Route::post('faturas-fornecedores/{supplier_invoice}/pagar', [SupplierInvoiceController::class, 'pay'])->name('supplier-invoices.pay');
     Route::resource('faturas-fornecedores', SupplierInvoiceController::class)->parameters(['faturas-fornecedores' => 'supplier_invoice'])->names('supplier-invoices');
+    Route::resource('calendario', CalendarEventController::class)->parameters(['calendario' => 'calendar_event'])->names('calendar')->except(['create', 'show', 'edit']);
 
     Route::middleware(['can:configuracoes.gerir'])->prefix('configuracoes')->name('settings.')->group(function () {
         Route::resource('paises', CountryController::class)->names('countries')->except(['create', 'show', 'edit']);
