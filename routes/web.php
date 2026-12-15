@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CalendarEventActionController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\CalendarEventTypeController;
+use App\Http\Controllers\CompanySettingController;
 use App\Http\Controllers\ContactRoleController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProposalController;
@@ -20,6 +22,8 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Welcome');
 })->name('home');
+
+Route::get('empresa/logotipo', [CompanySettingController::class, 'logo'])->name('company.logo');
 
 Route::get('painel', function () {
     return Inertia::render('Dashboard');
@@ -47,6 +51,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('faturas-fornecedores/{supplier_invoice}/pagar', [SupplierInvoiceController::class, 'pay'])->name('supplier-invoices.pay');
     Route::resource('faturas-fornecedores', SupplierInvoiceController::class)->parameters(['faturas-fornecedores' => 'supplier_invoice'])->names('supplier-invoices');
     Route::resource('calendario', CalendarEventController::class)->parameters(['calendario' => 'calendar_event'])->names('calendar')->except(['create', 'show', 'edit']);
+
+    Route::prefix('configuracoes')->name('settings.')->group(function () {
+        Route::get('empresa', [CompanySettingController::class, 'edit'])->name('company.edit');
+        Route::put('empresa', [CompanySettingController::class, 'update'])->name('company.update');
+        Route::get('logs', [ActivityLogController::class, 'index'])->name('logs.index');
+    });
 
     Route::middleware(['can:configuracoes.gerir'])->prefix('configuracoes')->name('settings.')->group(function () {
         Route::resource('paises', CountryController::class)->names('countries')->except(['create', 'show', 'edit']);

@@ -7,11 +7,16 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Services\DeviceDetectorService;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Spatie\Activitylog\Contracts\Activity as ActivityContract;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Models\Activity;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class CalendarEvent extends Model
 {
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     protected $fillable = [
         'user_id',
@@ -122,5 +127,40 @@ class CalendarEvent extends Model
     public function canBeDeletedBy(User $user): bool
     {
         return $user->hasRole('administrador') || $this->user_id === $user->id;
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('Calendário')
+            ->logOnly([
+                'user_id',
+                'entity_id',
+                'calendar_event_type_id',
+                'calendar_event_action_id',
+                'event_date',
+                'start_time',
+                'duration_minutes',
+                'description',
+                'status',
+            ])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs()
+            ->setDescriptionForEvent(fn (string $eventName): string => match ($eventName) {
+                'created' => 'Criar',
+                'updated' => 'Atualizar',
+                'deleted' => 'Eliminar',
+                default => $eventName,
+            });
+    }
+
+    public function tapActivity(ActivityContract $activity, string $eventName): void
+    {
+        assert($activity instanceof Activity);
+
+        $activity->properties = $activity->properties->merge([
+            'ip' => request()->ip() ?? '127.0.0.1',
+            'device' => app(DeviceDetectorService::class)->detectar(request()->userAgent()),
+        ]);
     }
 }

@@ -6,11 +6,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Services\DeviceDetectorService;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Spatie\Activitylog\Contracts\Activity as ActivityContract;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Models\Activity;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Proposal extends Model
 {
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     protected $fillable = [
         'number',
@@ -91,6 +96,39 @@ class Proposal extends Model
             'total_net' => number_format($totalNet, 2, '.', ''),
             'total_vat' => number_format($totalVat, 2, '.', ''),
             'total_amount' => number_format($totalAmount, 2, '.', ''),
+        ]);
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('Propostas')
+            ->logOnly([
+                'number',
+                'client_id',
+                'proposal_date',
+                'valid_until',
+                'status',
+                'total_amount',
+                'notes',
+            ])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs()
+            ->setDescriptionForEvent(fn (string $eventName): string => match ($eventName) {
+                'created' => 'Criar',
+                'updated' => 'Atualizar',
+                'deleted' => 'Eliminar',
+                default => $eventName,
+            });
+    }
+
+    public function tapActivity(ActivityContract $activity, string $eventName): void
+    {
+        assert($activity instanceof Activity);
+
+        $activity->properties = $activity->properties->merge([
+            'ip' => request()->ip() ?? '127.0.0.1',
+            'device' => app(DeviceDetectorService::class)->detectar(request()->userAgent()),
         ]);
     }
 }

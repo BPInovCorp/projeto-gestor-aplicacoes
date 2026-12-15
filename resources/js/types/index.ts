@@ -16,9 +16,15 @@ export interface NavItem {
     isActive?: boolean;
 }
 
+export interface CompanyShared {
+    name: string;
+    logo_url: string | null;
+}
+
 export interface SharedData {
     [key: string]: unknown;
     name: string;
+    company?: CompanyShared | null;
     quote: { message: string; author: string };
     auth: Auth;
     ziggy: {
