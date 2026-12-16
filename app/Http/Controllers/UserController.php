@@ -47,7 +47,7 @@ class UserController extends Controller
         Gate::authorize('utilizadores.criar');
 
         return Inertia::render('users/Form', [
-            'roles' => Role::all(['id', 'name']),
+            'roles' => Role::where('is_active', true)->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -75,7 +75,10 @@ class UserController extends Controller
                 'is_active' => (bool) $user->is_active,
                 'role' => $user->roles->first()?->name,
             ],
-            'roles' => Role::all(['id', 'name']),
+            'roles' => Role::where('is_active', true)
+                ->orWhereIn('id', $user->roles->pluck('id'))
+                ->orderBy('name')
+                ->get(['id', 'name', 'is_active']),
         ]);
     }
 

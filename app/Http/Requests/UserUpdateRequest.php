@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UserUpdateRequest extends FormRequest
 {
@@ -13,13 +15,19 @@ class UserUpdateRequest extends FormRequest
 
     public function rules(): array
     {
-        $userId = $this->route('user')->id;
+        $user = $this->route('user');
+        assert($user instanceof User);
+        $currentRole = $user->roles->first()?->name;
+
+        $roleRule = $this->input('role') === $currentRole
+            ? Rule::exists('roles', 'name')
+            : Rule::exists('roles', 'name')->where('is_active', true);
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $userId],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'mobile' => ['nullable', 'string', 'max:20'],
-            'role' => ['required', 'string', 'exists:roles,name'],
+            'role' => ['required', 'string', $roleRule],
             'is_active' => ['required', 'boolean'],
         ];
     }

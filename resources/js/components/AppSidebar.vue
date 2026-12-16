@@ -4,7 +4,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { Building, Building2, Calendar, Contact, FileText, Globe, History, LayoutGrid, ListChecks, Package, Percent, Receipt, ShoppingBag, Truck, Users, UserRoundCog } from 'lucide-vue-next';
+import { BookOpen, Building, Building2, Calendar, Contact, FileArchive, FileText, Globe, History, Landmark, LayoutGrid, ListChecks, Package, Percent, Receipt, Shield, ShoppingBag, Truck, Users, UserRoundCog } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
 const mainNavItems: NavItem[] = [
@@ -52,9 +52,24 @@ const mainNavItems: NavItem[] = [
 
 const financeNavItems: NavItem[] = [
     {
+        title: 'Contas Bancárias',
+        href: '/contas-bancarias',
+        icon: Landmark,
+    },
+    {
+        title: 'Conta Corrente Clientes',
+        href: '/conta-corrente',
+        icon: BookOpen,
+    },
+    {
         title: 'Faturas Fornecedores',
         href: '/faturas-fornecedores',
         icon: Receipt,
+    },
+    {
+        title: 'Arquivo Digital',
+        href: '/arquivo-digital',
+        icon: FileArchive,
     },
 ];
 
@@ -63,6 +78,11 @@ const accessNavItems: NavItem[] = [
         title: 'Utilizadores',
         href: '/utilizadores',
         icon: Users,
+    },
+    {
+        title: 'Permissões',
+        href: '/permissoes',
+        icon: Shield,
     },
 ];
 

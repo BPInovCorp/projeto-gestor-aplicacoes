@@ -3,12 +3,16 @@
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\BankAccountController;
 use App\Http\Controllers\CalendarEventActionController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\CalendarEventTypeController;
+use App\Http\Controllers\ClientLedgerController;
 use App\Http\Controllers\CompanySettingController;
 use App\Http\Controllers\ContactRoleController;
+use App\Http\Controllers\DigitalArchiveController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProposalController;
 use App\Http\Controllers\SupplierInvoiceController;
@@ -31,6 +35,7 @@ Route::get('painel', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('utilizadores', UserController::class)->parameters(['utilizadores' => 'user']);
+    Route::resource('permissoes', RoleController::class)->parameters(['permissoes' => 'role'])->names('roles');
     
     Route::resource('entidades', \App\Http\Controllers\EntityController::class)->names('entities');
     Route::post('vies/validar', ViesController::class)->name('vies.validar');
@@ -50,6 +55,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('faturas-fornecedores/{supplier_invoice}/comprovativo', [SupplierInvoiceController::class, 'paymentProof'])->name('supplier-invoices.payment-proof');
     Route::post('faturas-fornecedores/{supplier_invoice}/pagar', [SupplierInvoiceController::class, 'pay'])->name('supplier-invoices.pay');
     Route::resource('faturas-fornecedores', SupplierInvoiceController::class)->parameters(['faturas-fornecedores' => 'supplier_invoice'])->names('supplier-invoices');
+    Route::resource('contas-bancarias', BankAccountController::class)->parameters(['contas-bancarias' => 'bank_account'])->names('bank-accounts')->except(['create', 'show', 'edit']);
+    Route::resource('conta-corrente', ClientLedgerController::class)->parameters(['conta-corrente' => 'client_ledger_entry'])->names('client-ledger')->only(['index', 'store']);
+    Route::get('arquivo-digital/{digital_archive}/download', [DigitalArchiveController::class, 'download'])->name('digital-archive.download');
+    Route::resource('arquivo-digital', DigitalArchiveController::class)->parameters(['arquivo-digital' => 'digital_archive'])->names('digital-archive')->only(['index', 'store', 'destroy']);
     Route::resource('calendario', CalendarEventController::class)->parameters(['calendario' => 'calendar_event'])->names('calendar')->except(['create', 'show', 'edit']);
 
     Route::prefix('configuracoes')->name('settings.')->group(function () {
