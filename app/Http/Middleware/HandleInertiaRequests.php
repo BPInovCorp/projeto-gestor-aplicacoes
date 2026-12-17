@@ -51,6 +51,9 @@ class HandleInertiaRequests extends Middleware
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),
+                'permissions' => fn () => $request->user()
+                    ? $request->user()->getallpermissions()->pluck('name')->values()->all()
+                    : [],
             ],
         ]);
     }

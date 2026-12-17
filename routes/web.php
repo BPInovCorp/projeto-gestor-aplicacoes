@@ -20,6 +20,7 @@ use App\Http\Controllers\SupplierOrderController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\VatRateController;
 use App\Http\Controllers\ViesController;
+use App\Http\Controllers\WorkOrderController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -60,6 +61,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('arquivo-digital/{digital_archive}/download', [DigitalArchiveController::class, 'download'])->name('digital-archive.download');
     Route::resource('arquivo-digital', DigitalArchiveController::class)->parameters(['arquivo-digital' => 'digital_archive'])->names('digital-archive')->only(['index', 'store', 'destroy']);
     Route::resource('calendario', CalendarEventController::class)->parameters(['calendario' => 'calendar_event'])->names('calendar')->except(['create', 'show', 'edit']);
+    Route::resource('ordens-trabalho', WorkOrderController::class)->parameters(['ordens-trabalho' => 'work_order'])->names('work-orders');
 
     Route::prefix('configuracoes')->name('settings.')->group(function () {
         Route::get('empresa', [CompanySettingController::class, 'edit'])->name('company.edit');

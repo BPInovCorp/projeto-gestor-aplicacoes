@@ -29,6 +29,7 @@ class RoleAndPermissionSeeder extends Seeder
             'permissoes.gerir',
             'empresa.gerir',
             'logs.ler',
+            'configuracoes.gerir',
         ];
 
         foreach ($permissions as $permission) {
