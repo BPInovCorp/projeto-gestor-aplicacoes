@@ -8,6 +8,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { Package, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface VatRate {
     id: number;
@@ -48,8 +49,17 @@ watch(
     }, 300)
 );
 
-const deleteArticle = (article: Article) => {
-    if (confirm(`Tem a certeza que deseja apagar o artigo ${article.reference} - ${article.name}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteArticle = async (article: Article) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar Artigo',
+        description: `Tem a certeza que deseja apagar o artigo ${article.reference} - ${article.name}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('articles.destroy', { article: article.id }), { preserveScroll: true });
     }
 };

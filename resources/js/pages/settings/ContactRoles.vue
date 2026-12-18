@@ -12,6 +12,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { LoaderCircle, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface ContactRole {
     id: number;
@@ -65,8 +66,17 @@ const openEditModal = (role: ContactRole) => {
     isModalOpen.value = true;
 };
 
-const deleteRole = (role: ContactRole) => {
-    if (confirm(`Tem a certeza que deseja apagar a função ${role.name}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteRole = async (role: ContactRole) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar Função de Contacto',
+        description: `Tem a certeza que deseja apagar a função ${role.name}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('settings.contact-roles.destroy', { contact_role: role.id }), { preserveScroll: true });
     }
 };

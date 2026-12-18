@@ -86,7 +86,7 @@ class SecurityAndMenuPermissionsTest extends TestCase
         $this->actingAs($admin)->get(route('dashboard'))->assertOk();
         $this->actingAs($admin)->get(route('utilizadores.index'))->assertOk();
         $this->actingAs($admin)->get(route('roles.index'))->assertOk();
-        $this->actingAs($admin)->get(route('entities.index'))->assertOk();
+        $this->actingAs($admin)->get(route('entities.index', ['type' => 'cliente']))->assertOk();
         $this->actingAs($admin)->get(route('contacts.index'))->assertOk();
         $this->actingAs($admin)->get(route('articles.index'))->assertOk();
         $this->actingAs($admin)->get(route('proposals.index'))->assertOk();

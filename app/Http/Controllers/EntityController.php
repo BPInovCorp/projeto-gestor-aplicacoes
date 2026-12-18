@@ -16,6 +16,9 @@ class EntityController extends Controller
         Gate::authorize('entidades.ler');
 
         $type = $request->query('type');
+        if (!in_array($type, ['cliente', 'fornecedor'], true)) {
+            return redirect()->route('entities.index', ['type' => 'cliente']);
+        }
         $search = $request->input('search');
 
         $entities = Entity::query()
@@ -70,7 +73,21 @@ class EntityController extends Controller
     public function destroy(Entity $entity)
     {
         Gate::authorize('entidades.eliminar');
+
+        if (
+            $entity->contacts()->exists() ||
+            \Illuminate\Support\Facades\DB::table('proposals')->where('client_id', $entity->id)->exists() ||
+            \Illuminate\Support\Facades\DB::table('orders')->where('client_id', $entity->id)->exists() ||
+            \Illuminate\Support\Facades\DB::table('supplier_orders')->where('supplier_id', $entity->id)->exists() ||
+            \Illuminate\Support\Facades\DB::table('supplier_invoices')->where('supplier_id', $entity->id)->exists()
+        ) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'general' => 'Não é possível eliminar esta entidade pois possui documentos comerciais ou contactos associados.',
+            ]);
+        }
+
         $entity->delete();
+
         return back();
     }
 }

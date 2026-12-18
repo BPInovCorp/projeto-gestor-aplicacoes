@@ -12,6 +12,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { LoaderCircle, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface Country {
     id: number;
@@ -68,8 +69,17 @@ const openEditModal = (country: Country) => {
     isModalOpen.value = true;
 };
 
-const deleteCountry = (country: Country) => {
-    if (confirm(`Tem a certeza que deseja apagar o país ${country.name}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteCountry = async (country: Country) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar País',
+        description: `Tem a certeza que deseja apagar o país ${country.name}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('settings.countries.destroy', { country: country.id }), { preserveScroll: true });
     }
 };

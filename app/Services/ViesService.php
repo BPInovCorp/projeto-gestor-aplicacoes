@@ -22,7 +22,7 @@ class ViesService
         }
 
         try {
-            $response = Http::timeout(8)
+            $response = Http::timeout(15)
                 ->acceptJson()
                 ->get(self::BASE_URL . "/{$codigoPaisLimpo}/vat/{$nifLimpo}");
 

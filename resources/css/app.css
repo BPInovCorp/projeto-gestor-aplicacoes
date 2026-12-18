@@ -89,3 +89,9 @@ html {
         @apply bg-background text-foreground;
     }
 }
+
+select,
+select option {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+}

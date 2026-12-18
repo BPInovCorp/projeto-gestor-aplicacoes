@@ -14,16 +14,24 @@ const mainNavItems: NavItem[] = [
         icon: LayoutGrid,
     },
     {
-        title: 'Clientes',
-        href: '/entidades?type=cliente',
+        title: 'Entidades',
+        href: '#',
         icon: Building2,
         permission: 'entidades.ler',
-    },
-    {
-        title: 'Fornecedores',
-        href: '/entidades?type=fornecedor',
-        icon: Truck,
-        permission: 'entidades.ler',
+        children: [
+            {
+                title: 'Clientes',
+                href: '/entidades?type=cliente',
+                icon: Building2,
+                permission: 'entidades.ler',
+            },
+            {
+                title: 'Fornecedores',
+                href: '/entidades?type=fornecedor',
+                icon: Truck,
+                permission: 'entidades.ler',
+            },
+        ],
     },
     {
         title: 'Contactos',
@@ -38,22 +46,39 @@ const mainNavItems: NavItem[] = [
         permission: 'propostas.ler',
     },
     {
+        title: 'Artigos',
+        href: '/artigos',
+        icon: Package,
+        permission: 'artigos.ler',
+    },
+];
+
+const operationalNavItems: NavItem[] = [
+    {
         title: 'Calendário',
         href: '/calendario',
         icon: Calendar,
         permission: 'calendario.ler',
     },
     {
-        title: 'Encomendas - Clientes',
-        href: '/encomendas-clientes',
+        title: 'Encomendas',
+        href: '#',
         icon: ShoppingBag,
         permission: 'encomendas.ler',
-    },
-    {
-        title: 'Encomendas - Fornecedores',
-        href: '/encomendas-fornecedores',
-        icon: Truck,
-        permission: 'encomendas.ler',
+        children: [
+            {
+                title: 'Clientes',
+                href: '/encomendas-clientes',
+                icon: ShoppingBag,
+                permission: 'encomendas.ler',
+            },
+            {
+                title: 'Fornecedores',
+                href: '/encomendas-fornecedores',
+                icon: Truck,
+                permission: 'encomendas.ler',
+            },
+        ],
     },
     {
         title: 'Ordens de Trabalho',
@@ -90,7 +115,7 @@ const financeNavItems: NavItem[] = [
     },
 ];
 
-const accessNavItems: NavItem[] = [
+const adminNavItems: NavItem[] = [
     {
         title: 'Utilizadores',
         href: '/utilizadores',
@@ -103,9 +128,18 @@ const accessNavItems: NavItem[] = [
         icon: Shield,
         permission: 'permissoes.gerir',
     },
-];
-
-const settingsNavItems: NavItem[] = [
+    {
+        title: 'Empresa',
+        href: '/configuracoes/empresa',
+        icon: Building,
+        permission: 'empresa.gerir',
+    },
+    {
+        title: 'Logs de Auditoria',
+        href: '/configuracoes/logs',
+        icon: History,
+        permission: 'logs.ler',
+    },
     {
         title: 'Países',
         href: '/configuracoes/paises',
@@ -117,12 +151,6 @@ const settingsNavItems: NavItem[] = [
         href: '/configuracoes/funcoes-contacto',
         icon: UserRoundCog,
         permission: 'configuracoes.gerir',
-    },
-    {
-        title: 'Artigos',
-        href: '/artigos',
-        icon: Package,
-        permission: 'artigos.ler',
     },
     {
         title: 'Taxas de IVA',
@@ -142,18 +170,6 @@ const settingsNavItems: NavItem[] = [
         icon: ListChecks,
         permission: 'configuracoes.gerir',
     },
-    {
-        title: 'Empresa',
-        href: '/configuracoes/empresa',
-        icon: Building,
-        permission: 'empresa.gerir',
-    },
-    {
-        title: 'Logs',
-        href: '/configuracoes/logs',
-        icon: History,
-        permission: 'logs.ler',
-    },
 ];
 </script>
 
@@ -172,10 +188,10 @@ const settingsNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" label="Principal" />
-            <NavMain :items="financeNavItems" label="Financeiro" />
-            <NavMain :items="accessNavItems" label="Gestão de Acessos" />
-            <NavMain :items="settingsNavItems" label="Configurações" />
+            <NavMain :items="mainNavItems" label="Operações Comerciais" />
+            <NavMain :items="operationalNavItems" label="Operações Operacionais" />
+            <NavMain :items="financeNavItems" label="Operações Financeiras" />
+            <NavMain :items="adminNavItems" label="Gestão Administrativa" />
         </SidebarContent>
 
         <SidebarFooter>

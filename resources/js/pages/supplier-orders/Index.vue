@@ -8,6 +8,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { Eye, Trash2, Truck } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface Supplier {
     id: number;
@@ -53,8 +54,17 @@ watch(
     }, 300)
 );
 
-const deleteOrder = (order: SupplierOrder) => {
-    if (confirm(`Tem a certeza que deseja apagar a encomenda a fornecedor n.º ${order.number}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteOrder = async (order: SupplierOrder) => {
+    const confirmed = await confirmAction({
+        title: `Apagar Encomenda #${order.number}`,
+        description: `Tem a certeza que deseja apagar a encomenda a fornecedor n.º ${order.number}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('supplier-orders.destroy', { supplier_order: order.id }), { preserveScroll: true });
     }
 };

@@ -8,6 +8,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface Entity {
     id: number;
@@ -42,9 +43,23 @@ watch(
     }, 300)
 );
 
-const deleteEntity = (entity: Entity) => {
-    if (confirm(`Tem a certeza que deseja apagar a entidade ${entity.name}?`)) {
-        router.delete(route('entities.destroy', { entity: entity.id }), { preserveScroll: true });
+const { confirmAction, alertMessage } = useConfirm();
+
+const deleteEntity = async (entity: Entity) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar Entidade',
+        description: `Tem a certeza que deseja apagar a entidade ${entity.name}? Esta ação é irreversível.`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
+        router.delete(route('entities.destroy', { entity: entity.id }), {
+            preserveScroll: true,
+            onError: async (errors) => {
+                await alertMessage('Ação Bloqueada', errors.general || 'Não é possível eliminar esta entidade.');
+            },
+        });
     }
 };
 </script>

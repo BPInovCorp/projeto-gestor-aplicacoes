@@ -16,6 +16,7 @@ export interface NavItem {
     icon?: LucideIcon;
     isActive?: boolean;
     permission?: string;
+    children?: NavItem[];
 }
 
 export interface CompanyShared {

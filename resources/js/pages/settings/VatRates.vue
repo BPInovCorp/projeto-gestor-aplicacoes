@@ -12,6 +12,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { LoaderCircle, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface VatRate {
     id: number;
@@ -68,8 +69,17 @@ const openEditModal = (rate: VatRate) => {
     isModalOpen.value = true;
 };
 
-const deleteRate = (rate: VatRate) => {
-    if (confirm(`Tem a certeza que deseja apagar a taxa ${rate.name}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteRate = async (rate: VatRate) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar Taxa de IVA',
+        description: `Tem a certeza que deseja apagar a taxa ${rate.name}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('settings.vat-rates.destroy', { vat_rate: rate.id }), { preserveScroll: true });
     }
 };

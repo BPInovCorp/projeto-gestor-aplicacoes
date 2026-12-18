@@ -8,6 +8,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { Pencil, Plus, Shield, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface RoleItem {
     id: number;
@@ -40,18 +41,27 @@ watch(
     }, 300)
 );
 
-const deleteRole = (role: RoleItem) => {
+const { confirmAction, alertMessage } = useConfirm();
+
+const deleteRole = async (role: RoleItem) => {
     if (role.name === 'administrador') {
-        alert('Não é possível eliminar o grupo administrador.');
+        await alertMessage('Ação Bloqueada', 'Não é possível eliminar o grupo administrador.');
         return;
     }
 
     if (role.users_count > 0) {
-        alert(`Não é possível eliminar o grupo "${role.name}" porque possui ${role.users_count} utilizador(es) associado(s).`);
+        await alertMessage('Ação Bloqueada', `Não é possível eliminar o grupo "${role.name}" porque possui ${role.users_count} utilizador(es) associado(s).`);
         return;
     }
 
-    if (confirm(`Tem a certeza que deseja eliminar o grupo de permissões "${role.name}"?`)) {
+    const confirmed = await confirmAction({
+        title: 'Apagar Grupo de Permissões',
+        description: `Tem a certeza que deseja eliminar o grupo de permissões "${role.name}"?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('roles.destroy', { role: role.id }), { preserveScroll: true });
     }
 };

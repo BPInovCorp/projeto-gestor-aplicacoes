@@ -31,14 +31,23 @@ Route::get('/', function () {
 Route::get('empresa/logotipo', [CompanySettingController::class, 'logo'])->name('company.logo');
 
 Route::get('painel', function () {
-    return Inertia::render('Dashboard');
+    return Inertia::render('Dashboard', [
+        'stats' => [
+            'clients' => \App\Models\Entity::clients()->count(),
+            'suppliers' => \App\Models\Entity::suppliers()->count(),
+            'proposals' => \App\Models\Proposal::count(),
+            'orders' => \App\Models\Order::count(),
+            'pending_invoices' => \App\Models\SupplierInvoice::where('status', 'pendente')->count(),
+            'work_orders' => \App\Models\WorkOrder::where('status', 'pendente')->count(),
+        ],
+    ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('utilizadores', UserController::class)->parameters(['utilizadores' => 'user']);
     Route::resource('permissoes', RoleController::class)->parameters(['permissoes' => 'role'])->names('roles');
     
-    Route::resource('entidades', \App\Http\Controllers\EntityController::class)->names('entities');
+    Route::resource('entidades', \App\Http\Controllers\EntityController::class)->parameters(['entidades' => 'entity'])->names('entities');
     Route::post('vies/validar', ViesController::class)->name('vies.validar');
     Route::resource('contactos', ContactController::class)->parameters(['contactos' => 'contact'])->names('contacts');
     Route::get('artigos/{article}/foto', [ArticleController::class, 'photo'])->name('articles.photo');

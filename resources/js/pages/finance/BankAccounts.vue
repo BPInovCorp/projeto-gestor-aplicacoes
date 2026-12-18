@@ -18,6 +18,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { Landmark, LoaderCircle, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface BankAccountItem {
     id: number;
@@ -83,8 +84,17 @@ const openEditModal = (account: BankAccountItem) => {
     isModalOpen.value = true;
 };
 
-const deleteAccount = (account: BankAccountItem) => {
-    if (confirm(`Tem a certeza que deseja eliminar a conta bancária "${account.name}"?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteAccount = async (account: BankAccountItem) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar Conta Bancária',
+        description: `Tem a certeza que deseja eliminar a conta bancária "${account.name}"?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('bank-accounts.destroy', { bank_account: account.id }), { preserveScroll: true });
     }
 };

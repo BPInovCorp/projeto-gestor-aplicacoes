@@ -12,6 +12,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { LoaderCircle, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface CalendarEventAction {
     id: number;
@@ -65,8 +66,17 @@ const openEditModal = (actionItem: CalendarEventAction) => {
     isModalOpen.value = true;
 };
 
-const deleteAction = (actionItem: CalendarEventAction) => {
-    if (confirm(`Tem a certeza que deseja apagar a ação ${actionItem.name}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteAction = async (actionItem: CalendarEventAction) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar Ação de Calendário',
+        description: `Tem a certeza que deseja apagar a ação ${actionItem.name}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('settings.calendar-event-actions.destroy', { calendar_event_action: actionItem.id }), { preserveScroll: true });
     }
 };

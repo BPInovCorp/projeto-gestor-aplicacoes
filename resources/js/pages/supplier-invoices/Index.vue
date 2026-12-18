@@ -19,6 +19,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { CheckCircle2, FileText, LoaderCircle, Pencil, Plus, Receipt, Trash2, Upload } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface Supplier {
     id: number;
@@ -110,8 +111,17 @@ const submitPayment = () => {
     });
 };
 
-const deleteInvoice = (invoice: SupplierInvoice) => {
-    if (confirm(`Tem a certeza que deseja apagar a fatura n.º ${invoice.number}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteInvoice = async (invoice: SupplierInvoice) => {
+    const confirmed = await confirmAction({
+        title: `Apagar Fatura #${invoice.number}`,
+        description: `Tem a certeza que deseja apagar a fatura n.º ${invoice.number}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('supplier-invoices.destroy', { supplier_invoice: invoice.id }), { preserveScroll: true });
     }
 };

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -188,16 +189,30 @@ const formatCurrency = (val: number) => {
 
 const isClosed = computed(() => props.proposal?.status === 'fechado');
 
-const closeProposal = () => {
+const { confirmAction } = useConfirm();
+
+const closeProposal = async () => {
     if (!props.proposal) return;
-    if (confirm(`Tem a certeza que deseja fechar a proposta n.º ${props.proposal.number}? Esta ação fixa a data comercial e impede edições futuras.`)) {
+    const confirmed = await confirmAction({
+        title: `Fechar Proposta #${props.proposal.number}`,
+        description: `Tem a certeza que deseja fechar a proposta n.º ${props.proposal.number}? Esta ação fixa a data comercial e impede edições futuras.`,
+        confirmText: 'Fechar Proposta',
+    });
+
+    if (confirmed) {
         router.post(route('proposals.close', { proposal: props.proposal.id }));
     }
 };
 
-const convertProposal = () => {
+const convertProposal = async () => {
     if (!props.proposal) return;
-    if (confirm(`Pretende converter a proposta n.º ${props.proposal.number} numa nova Encomenda de Cliente?`)) {
+    const confirmed = await confirmAction({
+        title: `Converter Proposta #${props.proposal.number}`,
+        description: `Pretende converter a proposta n.º ${props.proposal.number} numa nova Encomenda de Cliente?`,
+        confirmText: 'Converter',
+    });
+
+    if (confirmed) {
         router.post(route('proposals.convert', { proposal: props.proposal.id }));
     }
 };

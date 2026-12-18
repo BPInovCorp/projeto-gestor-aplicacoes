@@ -17,6 +17,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { Download, FileArchive, LoaderCircle, Plus, Trash2, Upload } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface EntityItem {
     id: number;
@@ -120,8 +121,17 @@ const onFileChange = (event: Event) => {
     }
 };
 
-const deleteArchive = (archive: DigitalArchiveItem) => {
-    if (confirm(`Tem a certeza que deseja eliminar o documento "${archive.title}"?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteArchive = async (archive: DigitalArchiveItem) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar Documento',
+        description: `Tem a certeza que deseja eliminar o documento "${archive.title}"?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('digital-archive.destroy', { digital_archive: archive.id }), { preserveScroll: true });
     }
 };

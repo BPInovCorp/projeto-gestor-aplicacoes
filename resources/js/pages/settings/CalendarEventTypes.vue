@@ -12,6 +12,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { LoaderCircle, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface CalendarEventType {
     id: number;
@@ -68,8 +69,17 @@ const openEditModal = (type: CalendarEventType) => {
     isModalOpen.value = true;
 };
 
-const deleteType = (type: CalendarEventType) => {
-    if (confirm(`Tem a certeza que deseja apagar o tipo ${type.name}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteType = async (type: CalendarEventType) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar Tipo de Calendário',
+        description: `Tem a certeza que deseja apagar o tipo ${type.name}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('settings.calendar-event-types.destroy', { calendar_event_type: type.id }), { preserveScroll: true });
     }
 };

@@ -24,6 +24,7 @@ import FullCalendar from '@fullcalendar/vue3';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Calendar as CalendarIcon, LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface SimpleOption {
     id: number;
@@ -240,10 +241,19 @@ const submit = () => {
     }
 };
 
-const deleteEvent = () => {
+const { confirmAction } = useConfirm();
+
+const deleteEvent = async () => {
     if (!selectedEvent.value || !selectedEvent.value.can_delete) return;
 
-    if (confirm('Tem a certeza que deseja eliminar esta atividade do calendário?')) {
+    const confirmed = await confirmAction({
+        title: 'Eliminar Atividade',
+        description: 'Tem a certeza que deseja eliminar esta atividade do calendário?',
+        confirmText: 'Eliminar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('calendar.destroy', { calendar_event: selectedEvent.value.id }), {
             preserveScroll: true,
             onSuccess: () => {

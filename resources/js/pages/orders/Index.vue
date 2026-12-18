@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
@@ -55,20 +56,41 @@ watch(
     }, 300)
 );
 
-const deleteOrder = (order: Order) => {
-    if (confirm(`Tem a certeza que deseja apagar a encomenda n.º ${order.number}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteOrder = async (order: Order) => {
+    const confirmed = await confirmAction({
+        title: `Apagar Encomenda #${order.number}`,
+        description: `Tem a certeza que deseja apagar a encomenda n.º ${order.number}? Esta ação é irreversível.`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('orders.destroy', { order: order.id }), { preserveScroll: true });
     }
 };
 
-const closeOrder = (order: Order) => {
-    if (confirm(`Tem a certeza que deseja fechar a encomenda n.º ${order.number}? Esta ação fixa a data comercial e impede edições futuras.`)) {
+const closeOrder = async (order: Order) => {
+    const confirmed = await confirmAction({
+        title: `Fechar Encomenda #${order.number}`,
+        description: `Tem a certeza que deseja fechar a encomenda n.º ${order.number}? Esta ação fixa a data comercial e impede edições futuras.`,
+        confirmText: 'Fechar Encomenda',
+    });
+
+    if (confirmed) {
         router.post(route('orders.close', { order: order.id }), {}, { preserveScroll: true });
     }
 };
 
-const convertToSuppliers = (order: Order) => {
-    if (confirm(`Pretende agrupar os artigos e gerar as encomendas a fornecedores a partir da encomenda n.º ${order.number}?`)) {
+const convertToSuppliers = async (order: Order) => {
+    const confirmed = await confirmAction({
+        title: `Converter para Fornecedores — Encomenda #${order.number}`,
+        description: `Pretende agrupar os artigos e gerar as encomendas a fornecedores a partir da encomenda n.º ${order.number}?`,
+        confirmText: 'Gerar Encomendas',
+    });
+
+    if (confirmed) {
         router.post(route('orders.convert-suppliers', { order: order.id }));
     }
 };

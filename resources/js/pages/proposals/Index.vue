@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
@@ -54,20 +55,41 @@ watch(
     }, 300)
 );
 
-const deleteProposal = (proposal: Proposal) => {
-    if (confirm(`Tem a certeza que deseja apagar a proposta n.º ${proposal.number}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteProposal = async (proposal: Proposal) => {
+    const confirmed = await confirmAction({
+        title: `Apagar Proposta #${proposal.number}`,
+        description: `Tem a certeza que deseja apagar a proposta n.º ${proposal.number}? Esta ação é irreversível.`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('proposals.destroy', { proposal: proposal.id }), { preserveScroll: true });
     }
 };
 
-const closeProposal = (proposal: Proposal) => {
-    if (confirm(`Tem a certeza que deseja fechar a proposta n.º ${proposal.number}? Esta ação fixa a data comercial e impede edições futuras.`)) {
+const closeProposal = async (proposal: Proposal) => {
+    const confirmed = await confirmAction({
+        title: `Fechar Proposta #${proposal.number}`,
+        description: `Tem a certeza que deseja fechar a proposta n.º ${proposal.number}? Esta ação fixa a data comercial e impede edições futuras.`,
+        confirmText: 'Fechar Proposta',
+    });
+
+    if (confirmed) {
         router.post(route('proposals.close', { proposal: proposal.id }), {}, { preserveScroll: true });
     }
 };
 
-const convertProposal = (proposal: Proposal) => {
-    if (confirm(`Pretende converter a proposta n.º ${proposal.number} numa nova Encomenda de Cliente?`)) {
+const convertProposal = async (proposal: Proposal) => {
+    const confirmed = await confirmAction({
+        title: `Converter Proposta #${proposal.number}`,
+        description: `Pretende converter a proposta n.º ${proposal.number} numa nova Encomenda de Cliente?`,
+        confirmText: 'Converter',
+    });
+
+    if (confirmed) {
         router.post(route('proposals.convert', { proposal: proposal.id }));
     }
 };

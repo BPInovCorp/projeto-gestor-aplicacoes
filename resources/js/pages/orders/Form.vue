@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -188,16 +189,30 @@ const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(val);
 };
 
-const closeOrder = () => {
+const { confirmAction } = useConfirm();
+
+const closeOrder = async () => {
     if (!props.order) return;
-    if (confirm(`Tem a certeza que deseja fechar a encomenda n.º ${props.order.number}? Esta ação fixa a data comercial e impede edições futuras.`)) {
+    const confirmed = await confirmAction({
+        title: `Fechar Encomenda #${props.order.number}`,
+        description: `Tem a certeza que deseja fechar a encomenda n.º ${props.order.number}? Esta ação fixa a data comercial e impede edições futuras.`,
+        confirmText: 'Fechar Encomenda',
+    });
+
+    if (confirmed) {
         router.post(route('orders.close', { order: props.order.id }));
     }
 };
 
-const convertToSuppliers = () => {
+const convertToSuppliers = async () => {
     if (!props.order) return;
-    if (confirm(`Pretende agrupar os artigos e gerar as encomendas a fornecedores a partir da encomenda n.º ${props.order.number}?`)) {
+    const confirmed = await confirmAction({
+        title: `Converter para Fornecedores — Encomenda #${props.order.number}`,
+        description: `Pretende agrupar os artigos e gerar as encomendas a fornecedores a partir da encomenda n.º ${props.order.number}?`,
+        confirmText: 'Gerar Encomendas',
+    });
+
+    if (confirmed) {
         router.post(route('orders.convert-suppliers', { order: props.order.id }));
     }
 };

@@ -8,6 +8,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface Contact {
     id: number;
@@ -44,8 +45,17 @@ watch(
     }, 300)
 );
 
-const deleteContact = (contact: Contact) => {
-    if (confirm(`Tem a certeza que deseja apagar o contacto ${contact.first_name} ${contact.last_name}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteContact = async (contact: Contact) => {
+    const confirmed = await confirmAction({
+        title: 'Apagar Contacto',
+        description: `Tem a certeza que deseja apagar o contacto ${contact.first_name} ${contact.last_name}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('contacts.destroy', { contact: contact.id }), { preserveScroll: true });
     }
 };

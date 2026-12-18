@@ -9,6 +9,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import { Pencil, Plus, Trash2, Wrench } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useConfirm } from '@/composables/useConfirm';
 
 interface SimpleItem {
     id: number;
@@ -72,8 +73,17 @@ const clearFilters = () => {
     applyFilters();
 };
 
-const deleteWorkOrder = (wo: WorkOrderItem) => {
-    if (confirm(`Tem a certeza que deseja apagar a ordem de trabalho #${wo.number}?`)) {
+const { confirmAction } = useConfirm();
+
+const deleteWorkOrder = async (wo: WorkOrderItem) => {
+    const confirmed = await confirmAction({
+        title: `Apagar Ordem de Trabalho #${wo.number}`,
+        description: `Tem a certeza que deseja apagar a ordem de trabalho #${wo.number}?`,
+        confirmText: 'Apagar',
+        variant: 'destructive',
+    });
+
+    if (confirmed) {
         router.delete(route('work-orders.destroy', { work_order: wo.id }), { preserveScroll: true });
     }
 };
